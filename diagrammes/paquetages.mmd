@@ -1,0 +1,90 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2563EB'}}}%%
+
+flowchart TB
+    subgraph LIB["lib/"]
+        MAIN[main.dart]
+
+        subgraph MODELS["models/"]
+            M1[sensor_data.dart]
+            M2[gesture_sample.dart]
+            M3[differential_decoder.dart]
+            M4[models.dart]
+        end
+
+        subgraph PROVIDERS["providers/"]
+            P1[connection_provider.dart]
+            P2[collection_provider.dart]
+            P3[database_provider.dart]
+            P4[theme_provider.dart]
+            P5[providers.dart]
+        end
+
+        subgraph SERVICES["services/"]
+            S1[websocket_service.dart]
+            S2[database_service.dart]
+            S3[export_service.dart]
+            S4[services.dart]
+        end
+
+        subgraph SCREENS["screens/"]
+            SC1[home_screen.dart]
+            SC2[connection_panel.dart]
+            SC3[visualization_panel.dart]
+            SC4[collection_panel.dart]
+            SC5[dashboard_screen.dart]
+            SC6[settings_panel.dart]
+            SC7[screens.dart]
+        end
+
+        subgraph WIDGETS["widgets/"]
+            W1[record_button.dart]
+            W2[recorder_controls.dart]
+            W3[sensor_chart.dart]
+            W4[connection_status_indicator.dart]
+            W5[save_label_modal.dart]
+            W6[widgets.dart]
+        end
+
+        subgraph THEME["theme/"]
+            T1[app_theme.dart]
+        end
+    end
+
+    subgraph EXTERNAL["Dépendances externes"]
+        E1[provider]
+        E2[sqflite]
+        E3[web_socket_channel]
+        E4[fl_chart]
+        E5[share_plus]
+    end
+
+    MAIN --> PROVIDERS
+    MAIN --> SCREENS
+    MAIN --> THEME
+
+    SCREENS --> PROVIDERS
+    SCREENS --> WIDGETS
+    SCREENS --> THEME
+
+    WIDGETS --> PROVIDERS
+    WIDGETS --> MODELS
+
+    PROVIDERS --> SERVICES
+    PROVIDERS --> MODELS
+
+    SERVICES --> MODELS
+
+    PROVIDERS -.-> E1
+    SERVICES -.-> E2
+    SERVICES -.-> E3
+    WIDGETS -.-> E4
+    SERVICES -.-> E5
+
+    style LIB fill:#F8FAFC,stroke:#64748B
+    style MODELS fill:#F3E8FF,stroke:#9333EA
+    style PROVIDERS fill:#DCFCE7,stroke:#16A34A
+    style SERVICES fill:#FEF3C7,stroke:#D97706
+    style SCREENS fill:#E0F2FE,stroke:#0284C7
+    style WIDGETS fill:#FCE7F3,stroke:#DB2777
+    style THEME fill:#FEE2E2,stroke:#DC2626
+    style EXTERNAL fill:#F1F5F9,stroke:#94A3B8

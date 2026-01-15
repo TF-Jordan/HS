@@ -1,0 +1,34 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2563EB'}}}%%
+
+sequenceDiagram
+    autonumber
+    actor User as Chercheur
+    participant App as Harmony Studio
+    participant ESP as Gants ESP32
+
+    User->>App: Ouvrir l'application
+    App-->>User: Afficher écran de connexion
+
+    User->>App: Saisir IP et Port
+    App-->>User: Valider les paramètres
+
+    User->>App: Cliquer sur "Connecter"
+    App->>ESP: Établir connexion WebSocket
+
+    alt Connexion réussie
+        ESP-->>App: Connexion acceptée
+        App-->>User: Afficher "Connecté"
+
+        loop Réception données
+            ESP->>App: Envoyer données capteurs
+            App-->>User: Mettre à jour graphiques
+        end
+    else Échec connexion
+        ESP--xApp: Refus / Timeout
+        App-->>User: Afficher erreur
+        App->>App: Planifier reconnexion
+    end
+
+    User->>App: Cliquer sur "Déconnecter"
+    App->>ESP: Fermer connexion
+    App-->>User: Afficher "Déconnecté"

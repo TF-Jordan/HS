@@ -1,0 +1,100 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2563EB'}}}%%
+
+classDiagram
+    direction TB
+
+    class ChangeNotifier {
+        <<abstract>>
+        +notifyListeners() void
+        +addListener(VoidCallback) void
+        +removeListener(VoidCallback) void
+        +dispose() void
+    }
+
+    class ConnectionProvider {
+        -WebSocketService _webSocketService
+        -String _ipAddress
+        -int _port
+        -ConnectionStatus _status
+        -String? _errorMessage
+        -int _latencyMs
+        +String ipAddress
+        +int port
+        +ConnectionStatus status
+        +String? errorMessage
+        +int latencyMs
+        +bool isConnected
+        +Stream~DecodedPacket~ binaryDataStream
+        +setIpAddress(String) void
+        +setPort(int) void
+        +connect() Future~void~
+        +disconnect() void
+        +dispose() void
+    }
+
+    class CollectionProvider {
+        -ConnectionProvider _connectionProvider
+        -List~DataPoint~ _currentDataPoints
+        -List~GestureSample~ _samples
+        -RecordingState _state
+        -int _targetSampleCount
+        -StreamSubscription? _dataSubscription
+        +RecordingState state
+        +int sampleCount
+        +int targetSampleCount
+        +bool isRecording
+        +bool isPaused
+        +List~GestureSample~ samples
+        +int currentDataPointCount
+        +setTargetSampleCount(int) void
+        +startRecording() void
+        +pauseRecording() void
+        +stopRecording() void
+        +stopAndPrepare() void
+        +createGestureLabel(String) GestureLabel
+        +reset() void
+        +removeLastSample() void
+    }
+
+    class DatabaseProvider {
+        -DatabaseService _databaseService
+        -List~GestureLabel~ _labels
+        -List~LabelStatistics~ _statistics
+        -bool _isLoading
+        -String? _error
+        +List~GestureLabel~ labels
+        +List~LabelStatistics~ statistics
+        +bool isLoading
+        +String? error
+        +int totalLabels
+        +int totalSamples
+        +loadAll() Future~void~
+        +saveGestureLabel(GestureLabel) Future~void~
+        +deleteLabel(int) Future~void~
+        +deleteByLabelName(String) Future~void~
+        +searchLabels(String) Future~List~
+        +getLabelSuggestions(String) Future~List~
+        +exportToCsv(String) Future~String~
+        +exportToJson(String) Future~String~
+    }
+
+    class ThemeProvider {
+        -ThemeMode _themeMode
+        +ThemeMode themeMode
+        +bool isDarkMode
+        +toggleTheme() void
+        +setThemeMode(ThemeMode) void
+    }
+
+    ChangeNotifier <|-- ConnectionProvider
+    ChangeNotifier <|-- CollectionProvider
+    ChangeNotifier <|-- DatabaseProvider
+    ChangeNotifier <|-- ThemeProvider
+
+    ConnectionProvider "1" --> "1" WebSocketService : utilise
+    CollectionProvider "1" --> "1" ConnectionProvider : dépend de
+    DatabaseProvider "1" --> "1" DatabaseService : utilise
+
+    note for ConnectionProvider "Gère l'état de la connexion\nWebSocket avec les gants ESP32"
+    note for CollectionProvider "Orchestre le processus\nd'enregistrement des gestes"
+    note for DatabaseProvider "Abstrait les opérations\nde persistance"

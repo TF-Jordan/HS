@@ -1,0 +1,46 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2563EB'}}}%%
+
+sequenceDiagram
+    autonumber
+    participant UI as DashboardScreen
+    participant DBP as DatabaseProvider
+    participant DBS as DatabaseService
+    participant ES as ExportService
+    participant FS as Système Fichiers
+    participant Share as Share Plus
+
+    UI->>DBP: exportLabelToCsv("A")
+
+    DBP->>DBS: exportLabelToCsv("A")
+
+    DBS->>DBS: SELECT * FROM gesture_labels<br/>WHERE label = "A"
+    DBS->>DBS: fromDbMap() → List<GestureLabel>
+
+    DBS->>DBS: Générer en-têtes CSV
+    Note right of DBS: label,record_id,sample_id,<br/>timestamp_ms,left_gyro_x,...
+
+    loop Pour chaque GestureLabel
+        loop Pour chaque GestureSample
+            loop Pour chaque DataPoint
+                DBS->>DBS: Formater ligne CSV
+                DBS->>DBS: Ajouter aux données
+            end
+        end
+    end
+
+    DBS->>ES: _getExportPath("A_export.csv")
+    ES->>ES: _sanitizeFilename("A")
+    ES-->>DBS: "/Documents/exports/A_2024-01-15.csv"
+
+    DBS->>FS: File.writeAsString(csvContent)
+    FS-->>DBS: void
+
+    DBS-->>DBP: filePath
+
+    DBP-->>UI: filePath
+
+    opt Partager le fichier
+        UI->>ES: exportAndShare("A", csv)
+        ES->>Share: Share.shareXFiles([XFile(path)])
+        Share-->>UI: Ouvrir feuille de partage
+    end

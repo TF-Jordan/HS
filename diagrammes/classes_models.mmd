@@ -1,0 +1,95 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2563EB'}}}%%
+
+classDiagram
+    direction TB
+
+    class GestureLabel {
+        +int? id
+        +String label
+        +DateTime timestamp
+        +int sampleCount
+        +List~GestureSample~ samples
+        +Map~String, dynamic~? metadata
+        +int averageDurationMs
+        +int totalDataPoints
+        +toJson() Map
+        +toDbMap() Map
+        +fromJson(Map) GestureLabel$
+        +fromDbMap(Map) GestureLabel$
+        +copyWith() GestureLabel
+    }
+
+    class GestureSample {
+        +int sampleId
+        +int durationMs
+        +List~DataPoint~ dataPoints
+        +int pointCount
+        +double averageSampleRate
+        +toJson() Map
+        +fromJson(Map) GestureSample$
+    }
+
+    class DataPoint {
+        +int timestampMs
+        +HandData leftHand
+        +HandData rightHand
+        +toJson() Map
+        +fromJson(Map) DataPoint$
+        +fromDecodedPacket(DecodedPacket) DataPoint$
+    }
+
+    class HandData {
+        +GyroData gyro
+        +AccelData accel
+        +EulerData euler
+        +List~int~ flexSensors
+        +toJson() Map
+        +fromJson(Map) HandData$
+        +fromESPState(ESPState) HandData$
+    }
+
+    class GyroData {
+        +double x
+        +double y
+        +double z
+        +toJson() Map
+        +fromJson(Map) GyroData$
+        +fromVector3Int(Vector3Int) GyroData$
+    }
+
+    class AccelData {
+        +double x
+        +double y
+        +double z
+        +toJson() Map
+        +fromJson(Map) AccelData$
+        +fromVector3Int(Vector3Int) AccelData$
+    }
+
+    class EulerData {
+        +double yaw
+        +double pitch
+        +double roll
+        +toJson() Map
+        +fromJson(Map) EulerData$
+        +fromVector3Int(Vector3Int) EulerData$
+    }
+
+    class LabelStatistics {
+        +String label
+        +int recordCount
+        +int totalSamples
+        +double avgDurationMs
+        +DateTime? lastRecordedAt
+        +fromDbMap(Map) LabelStatistics$
+    }
+
+    GestureLabel "1" *-- "1..*" GestureSample : contient
+    GestureSample "1" *-- "1..*" DataPoint : contient
+    DataPoint "1" *-- "2" HandData : gauche/droite
+    HandData "1" *-- "1" GyroData : gyroscope
+    HandData "1" *-- "1" AccelData : accéléromètre
+    HandData "1" *-- "1" EulerData : orientation
+
+    note for GestureLabel "Entité principale persistée en base.\nRegroupe plusieurs échantillons\nsous un même label."
+    note for DataPoint "Point temporel capturant\nl'état des deux mains\nà un instant donné."

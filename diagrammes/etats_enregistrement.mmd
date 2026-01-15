@@ -1,0 +1,67 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2563EB'}}}%%
+
+stateDiagram-v2
+    direction LR
+
+    [*] --> IDLE : Initialisation
+
+    state IDLE {
+        [*] --> Attente
+        Attente : Aucun enregistrement
+        Attente : Prêt à démarrer
+        Attente : samples = []
+        Attente : currentDataPoints = []
+    }
+
+    state RECORDING {
+        [*] --> Capture
+        Capture : Souscription WebSocket active
+        Capture : Accumulation DataPoints
+        Capture : Affichage temps réel
+    }
+
+    state PAUSED {
+        [*] --> EnPause
+        EnPause : Échantillon courant finalisé
+        EnPause : Ajouté à samples[]
+        EnPause : currentDataPoints vidé
+        EnPause : Peut reprendre ou arrêter
+    }
+
+    state STOPPED {
+        [*] --> Termine
+        Termine : Tous les échantillons collectés
+        Termine : Prêt pour sauvegarde
+        Termine : Afficher modal label
+    }
+
+    IDLE --> RECORDING : startRecording()
+    RECORDING --> PAUSED : pauseRecording()
+    RECORDING --> STOPPED : stopAndPrepare()
+    PAUSED --> RECORDING : startRecording()
+    PAUSED --> STOPPED : stopAndPrepare()
+    STOPPED --> IDLE : reset()
+
+    note right of IDLE
+        État initial
+        L'utilisateur peut configurer
+        le nombre d'échantillons cible
+    end note
+
+    note right of RECORDING
+        Capture active
+        Les DataPoints s'accumulent
+        dans currentDataPoints
+    end note
+
+    note right of PAUSED
+        Un GestureSample est créé
+        avec les DataPoints accumulés
+        Compteur incrémenté
+    end note
+
+    note right of STOPPED
+        Session terminée
+        GestureLabel peut être créé
+        et sauvegardé en base
+    end note

@@ -1,0 +1,40 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2563EB'}}}%%
+
+sequenceDiagram
+    autonumber
+    actor User as Chercheur
+    participant App as Harmony Studio
+    participant DB as Base de données
+
+    User->>App: Définir nombre d'échantillons cible
+    App-->>User: Afficher compteur 0/N
+
+    User->>App: Appuyer sur PLAY (démarrer)
+    App-->>User: Afficher état "Enregistrement"
+
+    loop Pour chaque échantillon
+        User->>User: Effectuer le geste
+        App->>App: Capturer données en temps réel
+
+        User->>App: Appuyer sur PAUSE
+        App->>App: Créer échantillon (GestureSample)
+        App-->>User: Incrémenter compteur
+
+        opt Si non terminé
+            User->>App: Appuyer sur PLAY (reprendre)
+            App-->>User: Afficher état "Enregistrement"
+        end
+    end
+
+    User->>App: Appuyer sur STOP
+    App-->>User: Afficher modal de sauvegarde
+
+    User->>App: Saisir label du geste
+    User->>App: Confirmer sauvegarde
+
+    App->>DB: Sauvegarder GestureLabel
+    DB-->>App: Confirmation (id)
+    App-->>User: Afficher succès
+
+    App->>App: Réinitialiser session
+    App-->>User: Prêt pour nouvelle collecte

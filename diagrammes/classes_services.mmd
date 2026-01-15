@@ -1,0 +1,113 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2563EB'}}}%%
+
+classDiagram
+    direction TB
+
+    class WebSocketService {
+        -WebSocketChannel? _channel
+        -DifferentialDecoder _decoder
+        -StreamController~ConnectionStatus~ _statusController
+        -StreamController~WebSocketEvent~ _dataController
+        -StreamController~DecodedPacket~ _binaryDataController
+        -StreamController~String~ _errorController
+        -int _reconnectAttempts
+        -bool _isConnecting
+        -int _messageCount
+        -int _decodeErrors
+        +Stream~ConnectionStatus~ statusStream
+        +Stream~WebSocketEvent~ dataStream
+        +Stream~DecodedPacket~ binaryDataStream
+        +Stream~String~ errorStream
+        +int messageCount
+        +int decodeErrors
+        +connect(String ip, int port) Future~void~
+        +disconnect() void
+        +sendMessage(String) void
+        -_handleMessage(dynamic) void
+        -_handleBinaryMessage(Uint8List) void
+        -_scheduleReconnect(String, int) void
+        +dispose() void
+    }
+
+    class DatabaseService {
+        -Database? _database
+        -String _dbPath
+        +Future~Database~ database
+        +init() Future~void~
+        +insertGestureLabel(GestureLabel) Future~int~
+        +updateGestureLabel(GestureLabel) Future~int~
+        +deleteGestureLabel(int) Future~int~
+        +deleteByLabel(String) Future~int~
+        +getAllGestureLabels() Future~List~
+        +getGestureLabelById(int) Future~GestureLabel?~
+        +getGestureLabelsByLabel(String) Future~List~
+        +searchGestureLabels(String) Future~List~
+        +getRecentGestureLabels(int) Future~List~
+        +getDistinctLabels() Future~List~String~~
+        +getTotalCount() Future~int~
+        +getTotalSampleCount() Future~int~
+        +getLabelStatistics() Future~List~
+        +getLabelSuggestions(String) Future~List~
+        +exportAllToCsv() Future~String~
+        +exportLabelToCsv(String) Future~String~
+        +exportLabelToJson(String) Future~String~
+        +close() Future~void~
+    }
+
+    class ExportService {
+        -String _exportDirectory
+        +init() Future~void~
+        +exportAllToJson() Future~ExportResult~
+        +exportAllToCsv() Future~ExportResult~
+        +exportLabelToJson(String) Future~ExportResult~
+        +exportLabelToCsv(String) Future~ExportResult~
+        +exportAndShare(String, ExportFormat) Future~void~
+        +listExports() Future~List~FileInfo~~
+        +deleteExport(String) Future~bool~
+        -_sanitizeFilename(String) String
+        -_getExportPath(String) String
+    }
+
+    class DifferentialDecoder {
+        -ESPState _esp1State
+        -ESPState _esp2State
+        -bool _initialized
+        -int _packetNumber
+        +decode(Uint8List) DecodedPacket
+        +reset() void
+        +getState() Map
+        -_decodeBitmask(int) BitmaskInfo
+        -_readDeltas(ByteData, int, int) List~int~
+        -_applyDeltas(ESPState, List~int~, int) void
+    }
+
+    class ExportResult {
+        +String filePath
+        +int recordCount
+        +DateTime timestamp
+        +ExportFormat format
+    }
+
+    class ConnectionStatus {
+        <<enumeration>>
+        disconnected
+        connecting
+        connected
+        error
+    }
+
+    class ExportFormat {
+        <<enumeration>>
+        json
+        csv
+    }
+
+    WebSocketService "1" --> "1" DifferentialDecoder : utilise
+    WebSocketService ..> ConnectionStatus : émet
+    ExportService ..> ExportResult : produit
+    ExportService ..> ExportFormat : utilise
+    DatabaseService --> GestureLabel : persiste
+
+    note for WebSocketService "Service singleton gérant\nla communication temps réel\navec les gants ESP32"
+    note for DatabaseService "Encapsule toutes les\nopérations SQLite"
+    note for DifferentialDecoder "Interprète le protocole\nbinaire différentiel"

@@ -1,0 +1,68 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2563EB'}}}%%
+
+flowchart TB
+    subgraph HARDWARE["Matériel - Gants Connectés"]
+        direction TB
+        subgraph GLOVE1["Gant Gauche"]
+            ESP1[ESP32]
+            MPU1[MPU6050<br/>Gyro + Accel]
+            FLEX1[5x Capteurs<br/>Flexion]
+        end
+
+        subgraph GLOVE2["Gant Droit"]
+            ESP2[ESP32]
+            MPU2[MPU6050<br/>Gyro + Accel]
+            FLEX2[5x Capteurs<br/>Flexion]
+        end
+
+        WSSERVER[["Serveur WebSocket<br/>Port 81"]]
+
+        ESP1 --- MPU1
+        ESP1 --- FLEX1
+        ESP2 --- MPU2
+        ESP2 --- FLEX2
+        ESP1 --> WSSERVER
+        ESP2 --> WSSERVER
+    end
+
+    subgraph NETWORK["Réseau Local WiFi"]
+        WIFI((WiFi<br/>Router))
+    end
+
+    subgraph CLIENT["Appareil Client"]
+        direction TB
+
+        subgraph PLATFORMS["Plateformes Supportées"]
+            ANDROID[Android]
+            IOS[iOS]
+            WEB[Web Browser]
+            WIN[Windows]
+            LINUX[Linux]
+            MACOS[macOS]
+        end
+
+        subgraph APP["Harmony Studio"]
+            UI[Interface<br/>Flutter UI]
+            PROVIDERS[State<br/>Management]
+            SERVICES[Services<br/>Layer]
+        end
+
+        subgraph STORAGE["Stockage Local"]
+            SQLITE[(SQLite<br/>Database)]
+            FILES[/Fichiers<br/>Export/]
+        end
+
+        PLATFORMS --> APP
+        APP --> STORAGE
+    end
+
+    WSSERVER <-->|"WebSocket<br/>ws://IP:81"| WIFI
+    WIFI <-->|"TCP/IP"| APP
+
+    style HARDWARE fill:#FEE2E2,stroke:#DC2626
+    style NETWORK fill:#FEF3C7,stroke:#D97706
+    style CLIENT fill:#E0F2FE,stroke:#0284C7
+    style GLOVE1 fill:#FCE7F3,stroke:#DB2777
+    style GLOVE2 fill:#DCFCE7,stroke:#16A34A
+    style APP fill:#F3E8FF,stroke:#9333EA
+    style STORAGE fill:#FEF9C3,stroke:#CA8A04

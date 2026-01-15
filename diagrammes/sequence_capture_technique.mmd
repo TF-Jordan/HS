@@ -1,0 +1,59 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2563EB'}}}%%
+
+sequenceDiagram
+    autonumber
+    participant UI as CollectionPanel
+    participant ColP as CollectionProvider
+    participant ConP as ConnectionProvider
+    participant WS as WebSocketService
+    participant DBP as DatabaseProvider
+    participant DBS as DatabaseService
+
+    UI->>ColP: setTargetSampleCount(10)
+    ColP->>ColP: _targetSampleCount = 10
+    ColP->>ColP: notifyListeners()
+
+    UI->>ColP: startRecording()
+    ColP->>ColP: _state = RECORDING
+    ColP->>ConP: binaryDataStream.listen()
+    ColP->>ColP: notifyListeners()
+
+    loop Capture données
+        ConP-->>ColP: DecodedPacket
+        ColP->>ColP: DataPoint.fromDecodedPacket()
+        ColP->>ColP: _currentDataPoints.add(dataPoint)
+        ColP->>ColP: notifyListeners()
+    end
+
+    UI->>ColP: pauseRecording()
+    ColP->>ColP: Créer GestureSample
+    ColP->>ColP: _samples.add(sample)
+    ColP->>ColP: _currentDataPoints.clear()
+    ColP->>ColP: _state = PAUSED
+    ColP->>ColP: notifyListeners()
+
+    Note over ColP: Répéter PLAY/PAUSE pour<br/>collecter plusieurs échantillons
+
+    UI->>ColP: stopAndPrepare()
+    ColP->>ColP: _subscription.cancel()
+    ColP->>ColP: _state = STOPPED
+    ColP->>ColP: notifyListeners()
+
+    UI->>UI: Afficher SaveLabelModal
+    UI->>ColP: createGestureLabel("A")
+    ColP->>ColP: new GestureLabel(label, samples)
+    ColP-->>UI: GestureLabel
+
+    UI->>DBP: saveGestureLabel(label)
+    DBP->>DBS: insertGestureLabel(label)
+    DBS->>DBS: toDbMap() → JSON
+    DBS->>DBS: INSERT INTO gesture_labels
+    DBS-->>DBP: int id
+    DBP->>DBP: loadAll()
+    DBP->>DBP: notifyListeners()
+    DBP-->>UI: void
+
+    UI->>ColP: reset()
+    ColP->>ColP: _samples.clear()
+    ColP->>ColP: _state = IDLE
+    ColP->>ColP: notifyListeners()

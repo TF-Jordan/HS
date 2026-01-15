@@ -1,0 +1,51 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2563EB'}}}%%
+
+sequenceDiagram
+    autonumber
+    participant UI as ConnectionPanel
+    participant CP as ConnectionProvider
+    participant WS as WebSocketService
+    participant DD as DifferentialDecoder
+    participant ESP as ESP32
+
+    UI->>CP: setIpAddress("192.168.1.100")
+    CP->>CP: _ipAddress = value
+    CP->>CP: notifyListeners()
+
+    UI->>CP: setPort(81)
+    CP->>CP: _port = value
+    CP->>CP: notifyListeners()
+
+    UI->>CP: connect()
+    CP->>CP: _status = connecting
+    CP->>CP: notifyListeners()
+
+    CP->>WS: connect(ipAddress, port)
+    WS->>WS: _channel = WebSocketChannel.connect(uri)
+    WS->>ESP: WebSocket Handshake
+
+    alt Connexion réussie
+        ESP-->>WS: HTTP 101 Switching Protocols
+        WS->>WS: _statusController.add(connected)
+        WS-->>CP: statusStream → connected
+
+        CP->>CP: _status = connected
+        CP->>CP: notifyListeners()
+
+        loop Réception paquets
+            ESP->>WS: Paquet binaire (Uint8List)
+            WS->>DD: decode(data)
+            DD->>DD: Extraire timestamp, bitmask
+            DD->>DD: Appliquer deltas aux états
+            DD-->>WS: DecodedPacket
+            WS->>WS: _binaryDataController.add(packet)
+            WS-->>CP: binaryDataStream → packet
+        end
+    else Échec
+        ESP--xWS: Connection refused
+        WS->>WS: _errorController.add(error)
+        WS->>WS: _scheduleReconnect()
+        WS-->>CP: statusStream → error
+        CP->>CP: _status = error
+        CP->>CP: notifyListeners()
+    end

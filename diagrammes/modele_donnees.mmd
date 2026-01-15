@@ -1,0 +1,36 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2563EB'}}}%%
+
+erDiagram
+    GESTURE_LABELS {
+        INTEGER id PK "AUTO INCREMENT"
+        TEXT label "NOT NULL, INDEX"
+        TEXT timestamp "NOT NULL, INDEX (ISO 8601)"
+        INTEGER sample_count "NOT NULL"
+        TEXT samples_json "NOT NULL (JSON Array)"
+        TEXT metadata_json "NULLABLE"
+        TEXT created_at "DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    GESTURE_SAMPLE {
+        INTEGER sample_id "Identifiant séquentiel"
+        INTEGER duration_ms "Durée en millisecondes"
+        ARRAY data_points "Liste de DataPoint"
+    }
+
+    DATA_POINT {
+        INTEGER timestamp_ms "Timestamp relatif"
+        OBJECT left_hand "HandData main gauche"
+        OBJECT right_hand "HandData main droite"
+    }
+
+    HAND_DATA {
+        OBJECT gyro "GyroData (x, y, z)"
+        OBJECT accel "AccelData (x, y, z)"
+        OBJECT euler "EulerData (yaw, pitch, roll)"
+        ARRAY flex_sensors "5 valeurs (0-1023)"
+    }
+
+    GESTURE_LABELS ||--o{ GESTURE_SAMPLE : "contient (JSON)"
+    GESTURE_SAMPLE ||--o{ DATA_POINT : "contient"
+    DATA_POINT ||--|| HAND_DATA : "main gauche"
+    DATA_POINT ||--|| HAND_DATA : "main droite"

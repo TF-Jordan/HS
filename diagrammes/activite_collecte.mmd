@@ -1,0 +1,82 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2563EB'}}}%%
+
+flowchart TB
+    START((Début))
+    END((Fin))
+
+    A[Lancer l'application]
+    B[Accéder au panneau<br/>de connexion]
+    C[Configurer IP et Port]
+    D[Établir connexion<br/>WebSocket]
+
+    E{Connexion<br/>réussie?}
+
+    F[Afficher erreur]
+    G[Accéder à la<br/>visualisation]
+    H[Vérifier les données<br/>des capteurs]
+
+    I[Accéder au panneau<br/>de collection]
+    J[Définir nombre<br/>d'échantillons cible]
+    K[Démarrer<br/>enregistrement]
+    L[Effectuer le geste]
+    M[Capturer données<br/>en temps réel]
+
+    N{Échantillon<br/>terminé?}
+
+    O[Mettre en pause]
+    P[Créer GestureSample]
+    Q[Incrémenter<br/>compteur]
+
+    R{Objectif<br/>atteint?}
+
+    S[Arrêter<br/>enregistrement]
+    T[Saisir label<br/>du geste]
+    U[Sauvegarder en<br/>base de données]
+
+    V{Continuer<br/>collecte?}
+
+    W[Exporter données]
+    X[Réinitialiser<br/>session]
+
+    START --> A
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+
+    E -->|Non| F
+    F --> C
+    E -->|Oui| G
+
+    G --> H
+    H --> I
+    I --> J
+    J --> K
+    K --> L
+    L --> M
+    M --> N
+
+    N -->|Non| L
+    N -->|Oui| O
+    O --> P
+    P --> Q
+    Q --> R
+
+    R -->|Non| K
+    R -->|Oui| S
+
+    S --> T
+    T --> U
+    U --> V
+
+    V -->|Oui| X
+    X --> J
+    V -->|Non| W
+    W --> END
+
+    style START fill:#10B981
+    style END fill:#EF4444
+    style E fill:#FEF3C7,stroke:#D97706
+    style N fill:#FEF3C7,stroke:#D97706
+    style R fill:#FEF3C7,stroke:#D97706
+    style V fill:#FEF3C7,stroke:#D97706

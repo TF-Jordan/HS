@@ -1,0 +1,82 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2563EB'}}}%%
+
+flowchart LR
+    subgraph ACTORS["Acteurs"]
+        USER((Chercheur/<br/>Annotateur))
+        ESP32((ESP32<br/>Gants))
+        FS((Système<br/>Fichiers))
+    end
+
+    subgraph SYSTEM["Système Harmony Studio"]
+        subgraph UC_CONN["Module Connexion"]
+            UC1[UC01: Configurer<br/>connexion]
+            UC2[UC02: Se connecter<br/>aux gants]
+            UC3[UC03: Se déconnecter]
+            UC4[UC04: Surveiller<br/>état connexion]
+        end
+
+        subgraph UC_VIZ["Module Visualisation"]
+            UC5[UC05: Visualiser<br/>données gyroscope]
+            UC6[UC06: Visualiser<br/>données accéléromètre]
+            UC7[UC07: Visualiser<br/>angles Euler]
+            UC8[UC08: Visualiser<br/>capteurs flexion]
+        end
+
+        subgraph UC_COLL["Module Collection"]
+            UC9[UC09: Démarrer<br/>enregistrement]
+            UC10[UC10: Mettre en pause<br/>enregistrement]
+            UC11[UC11: Arrêter<br/>enregistrement]
+            UC12[UC12: Annoter<br/>geste]
+            UC13[UC13: Supprimer<br/>dernier échantillon]
+        end
+
+        subgraph UC_DATA["Module Données"]
+            UC14[UC14: Sauvegarder<br/>geste en base]
+            UC15[UC15: Consulter<br/>statistiques]
+            UC16[UC16: Rechercher<br/>gestes]
+            UC17[UC17: Exporter<br/>en JSON]
+            UC18[UC18: Exporter<br/>en CSV]
+            UC19[UC19: Supprimer<br/>gestes]
+        end
+
+        subgraph UC_SETTINGS["Module Paramètres"]
+            UC20[UC20: Changer<br/>thème]
+            UC21[UC21: Configurer<br/>paramètres]
+        end
+    end
+
+    USER --> UC1
+    USER --> UC2
+    USER --> UC3
+    USER --> UC9
+    USER --> UC10
+    USER --> UC11
+    USER --> UC12
+    USER --> UC15
+    USER --> UC16
+    USER --> UC17
+    USER --> UC18
+    USER --> UC19
+    USER --> UC20
+
+    UC2 --> ESP32
+    UC5 --> ESP32
+    UC6 --> ESP32
+    UC7 --> ESP32
+    UC8 --> ESP32
+
+    UC14 --> FS
+    UC17 --> FS
+    UC18 --> FS
+
+    UC2 -.->|include| UC4
+    UC9 -.->|include| UC5
+    UC9 -.->|include| UC6
+    UC11 -.->|extend| UC12
+    UC12 -.->|include| UC14
+
+    style UC_CONN fill:#E0F2FE
+    style UC_VIZ fill:#DCFCE7
+    style UC_COLL fill:#FEF3C7
+    style UC_DATA fill:#F3E8FF
+    style UC_SETTINGS fill:#FEE2E2

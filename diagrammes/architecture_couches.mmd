@@ -1,0 +1,64 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#2563EB', 'primaryTextColor': '#fff', 'primaryBorderColor': '#1E40AF', 'lineColor': '#64748B', 'secondaryColor': '#06B6D4', 'tertiaryColor': '#F1F5F9'}}}%%
+
+flowchart TB
+    subgraph PRESENTATION["Couche Présentation (UI)"]
+        direction LR
+        HS[HomeScreen]
+        CP[ConnectionPanel]
+        VP[VisualizationPanel]
+        CLP[CollectionPanel]
+        DS[DashboardScreen]
+        SP[SettingsPanel]
+
+        subgraph WIDGETS["Widgets"]
+            RB[RecordButton]
+            SC[SensorChart]
+            CSI[ConnectionStatusIndicator]
+            SLM[SaveLabelModal]
+        end
+    end
+
+    subgraph STATE["Couche État (Providers)"]
+        direction LR
+        ConP[ConnectionProvider]
+        ColP[CollectionProvider]
+        DBP[DatabaseProvider]
+        TP[ThemeProvider]
+    end
+
+    subgraph SERVICES["Couche Services"]
+        direction LR
+        WSS[WebSocketService]
+        DBS[DatabaseService]
+        ES[ExportService]
+    end
+
+    subgraph DATA["Couche Données (Models)"]
+        direction LR
+        GL[GestureLabel]
+        GS[GestureSample]
+        DP[DataPoint]
+        HD[HandData]
+        DD[DifferentialDecoder]
+    end
+
+    subgraph EXTERNAL["Systèmes Externes"]
+        direction LR
+        ESP[ESP32 Gants]
+        SQL[(SQLite)]
+        FS[Système de fichiers]
+    end
+
+    PRESENTATION --> STATE
+    STATE --> SERVICES
+    SERVICES --> DATA
+
+    WSS <-.-> ESP
+    DBS <-.-> SQL
+    ES <-.-> FS
+
+    style PRESENTATION fill:#E0F2FE,stroke:#0284C7
+    style STATE fill:#DCFCE7,stroke:#16A34A
+    style SERVICES fill:#FEF3C7,stroke:#D97706
+    style DATA fill:#F3E8FF,stroke:#9333EA
+    style EXTERNAL fill:#FEE2E2,stroke:#DC2626
