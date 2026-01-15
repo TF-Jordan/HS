@@ -1,0 +1,737 @@
+%!TEX encoding = UTF-8 Unicode
+%!TEX program = xelatex
+% ============================================================================
+%                    RAPPORT DE CONCEPTION - HARMONY STUDIO
+%                     Application de Collecte de Données Gestuelles
+% ============================================================================
+
+\documentclass[12pt,a4paper,french]{report}
+
+% ============================================================================
+%                              PACKAGES
+% ============================================================================
+
+% Encodage et langue
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+
+% Mise en page
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% Polices professionnelles
+\usepackage{mathpazo}  % Palatino pour le texte
+\usepackage{inconsolata}  % Pour le code
+
+% Graphiques et couleurs
+\usepackage{graphicx}
+\usepackage[dvipsnames,svgnames,table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc}
+
+% Tableaux
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{longtable}
+
+% Code source
+\usepackage{listings}
+\usepackage{fancyvrb}
+
+% En-têtes et pieds de page
+\usepackage{fancyhdr}
+
+% Hyperliens
+\usepackage[hidelinks]{hyperref}
+
+% Légendes
+\usepackage{caption}
+\usepackage{subcaption}
+
+% Mathématiques
+\usepackage{amsmath,amssymb}
+
+% Divers
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{pdfpages}
+
+% ============================================================================
+%                           CONFIGURATION
+% ============================================================================
+
+% Couleurs du document
+\definecolor{primaryblue}{HTML}{2563EB}
+\definecolor{darkblue}{HTML}{1E40AF}
+\definecolor{lightgray}{HTML}{F8FAFC}
+\definecolor{codegray}{HTML}{F1F5F9}
+\definecolor{textgray}{HTML}{64748B}
+
+% Style des en-têtes
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\leftmark}
+\fancyhead[R]{\small Harmony Studio}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Style des chapitres
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{darkblue}}
+  {\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{40pt}
+
+% Style des sections
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{primaryblue}}
+  {\thesection}{1em}{}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{darkblue}}
+  {\thesubsection}{1em}{}
+
+% Configuration des listings
+\lstset{
+  basicstyle=\small\ttfamily,
+  backgroundcolor=\color{codegray},
+  frame=single,
+  framesep=5pt,
+  rulecolor=\color{lightgray},
+  breaklines=true,
+  showstringspaces=false,
+  keywordstyle=\color{primaryblue}\bfseries,
+  commentstyle=\color{textgray}\itshape,
+  stringstyle=\color{ForestGreen},
+  numbers=left,
+  numberstyle=\tiny\color{textgray},
+  numbersep=8pt,
+  tabsize=2
+}
+
+% ============================================================================
+%                           MÉTADONNÉES
+% ============================================================================
+
+\title{Harmony Studio}
+\author{Rapport de Conception}
+\date{\today}
+
+% ============================================================================
+%                           DOCUMENT
+% ============================================================================
+
+\begin{document}
+
+% ============================================================================
+%                           PAGE DE TITRE
+% ============================================================================
+
+\begin{titlepage}
+    \begin{center}
+        \vspace*{1cm}
+
+        {\Large\textcolor{primaryblue}{\textbf{RAPPORT DE PROJET}}}
+
+        \vspace{1.5cm}
+
+        \rule{\textwidth}{1.5pt}
+
+        \vspace{0.8cm}
+
+        {\fontsize{42}{50}\selectfont\textbf{\textcolor{darkblue}{HARMONY STUDIO}}}
+
+        \vspace{0.5cm}
+
+        {\Large\textcolor{textgray}{Application de Collecte et d'Annotation\\de Données Gestuelles}}
+
+        \vspace{0.8cm}
+
+        \rule{\textwidth}{1.5pt}
+
+        \vspace{2cm}
+
+        {\large\textit{Rapport de Conception et d'Implémentation}}
+
+        \vspace{3cm}
+
+        \begin{tabular}{rl}
+            \textbf{Technologie :} & Flutter / Dart \\[0.3cm]
+            \textbf{Plateforme :} & Multi-plateforme (Android, iOS, Web, Desktop) \\[0.3cm]
+            \textbf{Version :} & 1.0.0 \\[0.3cm]
+            \textbf{Date :} & \today
+        \end{tabular}
+
+        \vfill
+
+    \end{center}
+\end{titlepage}
+
+% ============================================================================
+%                           TABLE DES MATIÈRES
+% ============================================================================
+
+\tableofcontents
+\newpage
+
+\listoffigures
+\newpage
+
+\listoftables
+\newpage
+
+% ============================================================================
+%                           INTRODUCTION
+% ============================================================================
+
+\chapter{Introduction}
+
+\section{Contexte du projet}
+
+Dans un monde où l'interaction homme-machine évolue constamment, la reconnaissance gestuelle représente une avancée majeure pour l'accessibilité et la communication. Les personnes sourdes et malentendantes utilisent quotidiennement la langue des signes, un mode de communication visuel et gestuel qui reste encore difficilement interprétable par les systèmes informatiques actuels. Cette barrière technologique limite considérablement les possibilités d'inclusion numérique pour des millions de personnes à travers le monde.
+
+Le projet Harmony Studio s'inscrit dans cette problématique en proposant une solution de collecte et d'annotation de données gestuelles. L'objectif fondamental de cette application est de constituer des ensembles de données de qualité, indispensables à l'entraînement de modèles d'apprentissage automatique capables de reconnaître les gestes de la langue des signes. Pour y parvenir, le système s'appuie sur des gants équipés de capteurs connectés à des microcontrôleurs ESP32, permettant de capturer avec précision les mouvements des mains et des doigts.
+
+La conception de Harmony Studio répond à un besoin concret exprimé par les chercheurs et développeurs travaillant sur la reconnaissance gestuelle : disposer d'un outil fiable, intuitif et performant pour constituer des corpus de données annotées. Contrairement aux approches basées sur la vision par ordinateur, l'utilisation de capteurs inertiels et de flexion offre une précision accrue et une indépendance vis-à-vis des conditions d'éclairage ou d'occultation.
+
+\section{Objectifs du projet}
+
+Le développement de Harmony Studio poursuit plusieurs objectifs complémentaires qui s'articulent autour de la chaîne complète de traitement des données gestuelles.
+
+En premier lieu, l'application doit permettre la collecte de données gestuelles en temps réel via des gants connectés. Ces gants, équipés de capteurs gyroscopiques, d'accéléromètres et de capteurs de flexion, transmettent leurs mesures à l'application par le biais d'une connexion WebSocket. Le système doit être capable de traiter un flux continu de données avec une latence minimale, garantissant ainsi la fidélité de la capture.
+
+La visualisation constitue le deuxième pilier fonctionnel de l'application. Les données captées doivent être présentées en temps réel sous forme de graphiques permettant à l'utilisateur de vérifier instantanément la qualité de l'acquisition. Cette fonctionnalité s'avère essentielle pour détecter d'éventuels problèmes de calibration ou de connexion avant de procéder à l'enregistrement.
+
+L'annotation des gestes représente la valeur ajoutée principale de Harmony Studio. L'application doit offrir un workflow efficace permettant d'associer des étiquettes textuelles aux séquences gestuelles enregistrées. Ce processus d'annotation, simple mais rigoureux, garantit la constitution de datasets exploitables pour l'apprentissage supervisé.
+
+Le stockage structuré des données collectées impose l'utilisation d'une base de données locale robuste. Chaque geste annoté doit être persisté avec l'ensemble de ses métadonnées, permettant une consultation et une modification ultérieures.
+
+Enfin, l'exportation des données dans des formats standards constitue une fonctionnalité indispensable. Les chercheurs doivent pouvoir extraire les données au format JSON ou CSV pour les exploiter dans leurs environnements de travail habituels, qu'il s'agisse de notebooks Python, d'outils de visualisation ou de frameworks d'apprentissage automatique.
+
+\section{Périmètre et limites}
+
+Le périmètre du projet Harmony Studio a été défini avec précision afin de garantir la livraison d'une solution fonctionnelle et maintenable. L'application couvre l'intégralité du processus de collecte, depuis la connexion aux périphériques jusqu'à l'exportation des données annotées.
+
+Le périmètre inclut la gestion de la connexion WebSocket avec les gants ESP32, la réception et le décodage des données binaires transmises par les capteurs, la visualisation graphique en temps réel des mesures, l'enregistrement et l'annotation des séquences gestuelles, le stockage persistant dans une base de données SQLite, ainsi que l'exportation vers les formats JSON et CSV.
+
+En revanche, certaines fonctionnalités ont été volontairement exclues du périmètre initial. La reconnaissance gestuelle automatique par apprentissage automatique ne fait pas partie de cette version, Harmony Studio se positionnant comme un outil de collecte et non d'interprétation. De même, la synchronisation cloud des données, l'enregistrement vidéo synchronisé et l'authentification utilisateur constituent des évolutions potentielles mais ne sont pas implémentées dans la version actuelle.
+
+% ============================================================================
+%                           ANALYSE DES BESOINS
+% ============================================================================
+
+\chapter{Analyse des Besoins}
+
+\section{Étude du contexte}
+
+L'analyse des besoins de Harmony Studio s'est appuyée sur une étude approfondie du contexte d'utilisation et des attentes des utilisateurs potentiels. Les principaux utilisateurs identifiés sont les chercheurs en traitement du signal et en apprentissage automatique, les développeurs travaillant sur des solutions d'accessibilité, ainsi que les étudiants réalisant des projets académiques dans le domaine de la reconnaissance gestuelle.
+
+Ces utilisateurs partagent un besoin commun : disposer d'un outil permettant de constituer rapidement et efficacement des corpus de données gestuelles annotées. L'analyse des solutions existantes a révélé un manque d'outils dédiés à cette tâche spécifique, les chercheurs devant généralement développer leurs propres scripts de collecte, souvent peu ergonomiques et difficilement réutilisables.
+
+Le choix d'une application multi-plateforme répond à la diversité des environnements de travail des utilisateurs cibles. Un chercheur peut souhaiter utiliser l'application sur son ordinateur de bureau au laboratoire, sur une tablette lors de sessions de collecte sur le terrain, ou encore sur son smartphone pour des tests rapides. Flutter s'impose comme la technologie de prédilection pour répondre à cette exigence de portabilité.
+
+\section{Besoins fonctionnels}
+
+L'analyse fonctionnelle a permis d'identifier quatre modules principaux, chacun regroupant un ensemble cohérent de fonctionnalités.
+
+\subsection{Module de connexion}
+
+Le module de connexion assure l'établissement et la gestion de la liaison avec les gants ESP32. L'utilisateur doit pouvoir configurer les paramètres de connexion, à savoir l'adresse IP du serveur WebSocket hébergé par les microcontrôleurs et le port d'écoute. Le système affiche en permanence l'état de la connexion, distinguant clairement les situations de connexion établie, de tentative en cours, d'erreur ou de déconnexion. En cas de perte de connexion, le système tente automatiquement de rétablir la liaison selon une stratégie de reconnexion avec temporisation exponentielle.
+
+\subsection{Module de visualisation}
+
+Le module de visualisation présente les données des capteurs sous forme graphique. Trois types de graphiques sont proposés : les courbes du gyroscope affichant les vitesses angulaires selon les trois axes, les courbes de l'accéléromètre représentant les accélérations linéaires, et les angles d'Euler indiquant l'orientation spatiale de chaque main. Un affichage complémentaire présente l'état des cinq capteurs de flexion de chaque gant sous forme de barres horizontales. L'interface distingue visuellement les données de la main gauche et de la main droite par un code couleur cohérent.
+
+\subsection{Module de collection}
+
+Le module de collection constitue le cœur fonctionnel de l'application. Il permet à l'utilisateur de définir un nombre cible d'échantillons à collecter pour un geste donné, puis de démarrer l'enregistrement. Pendant la phase de capture, les données des capteurs sont accumulées en mémoire. L'utilisateur peut mettre l'enregistrement en pause pour marquer la fin d'un échantillon, puis reprendre pour capturer l'échantillon suivant. Un compteur indique la progression vers l'objectif fixé. À tout moment, l'utilisateur peut annuler le dernier échantillon enregistré en cas d'erreur. Une fois la collecte terminée, une boîte de dialogue invite l'utilisateur à saisir le label identifiant le geste, puis confirme la sauvegarde en base de données.
+
+\subsection{Module de gestion des données}
+
+Le module de gestion des données offre une vue d'ensemble sur les gestes enregistrés. Un tableau de bord présente des statistiques agrégées : nombre total de labels distincts, nombre d'enregistrements par label, durée moyenne des échantillons. L'utilisateur peut rechercher des gestes par leur label, consulter le détail d'un enregistrement, ou supprimer des données obsolètes. Les fonctionnalités d'exportation permettent de générer des fichiers JSON contenant la structure complète des données, ou des fichiers CSV tabulaires adaptés à l'analyse statistique.
+
+\section{Besoins non fonctionnels}
+
+Au-delà des fonctionnalités, plusieurs exigences non fonctionnelles conditionnent la qualité de l'application.
+
+En termes de performance, le système doit traiter les données avec une latence inférieure à cinquante millisecondes afin de garantir une visualisation fluide. Le débit de données attendu atteint une centaine de paquets par seconde, imposant une optimisation soignée des traitements.
+
+La portabilité constitue une exigence structurante du projet. L'application doit fonctionner de manière identique sur Android, iOS, le Web et les systèmes desktop Windows, macOS et Linux. Cette contrainte oriente les choix technologiques et architecturaux.
+
+L'utilisabilité impose une interface responsive s'adaptant aux différentes tailles d'écran, du smartphone au moniteur de bureau. Les interactions doivent rester intuitives et cohérentes quelle que soit la plateforme.
+
+La fiabilité du système se traduit par la garantie d'intégrité des données stockées. Aucune perte de données ne doit survenir en cas de fermeture inopinée de l'application ou de coupure de connexion.
+
+Enfin, la maintenabilité du code requiert le respect des conventions Flutter et une documentation adéquate des composants.
+
+\section{Identification des acteurs}
+
+Le diagramme de cas d'utilisation fait intervenir trois acteurs distincts.
+
+L'acteur principal est le chercheur ou annotateur, utilisateur humain qui interagit avec l'application pour collecter et annoter les données gestuelles. Il configure la connexion, contrôle l'enregistrement, attribue les labels et exporte les données.
+
+Les gants ESP32 constituent un acteur secondaire de type système. Ces dispositifs matériels capturent les données des capteurs et les transmettent à l'application via le protocole WebSocket. Ils n'initient pas d'interaction mais répondent aux sollicitations de l'application.
+
+Le système de fichiers représente le troisième acteur, responsable du stockage persistant de la base de données SQLite et des fichiers d'exportation.
+
+La figure~\ref{fig:use-case} présente le diagramme de cas d'utilisation synthétisant les interactions entre ces acteurs et le système.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\textit{Insérer ici le diagramme : diagrammes/cas\_utilisation.mmd}}
+    \caption{Diagramme de cas d'utilisation de Harmony Studio}
+    \label{fig:use-case}
+\end{figure}
+
+% ============================================================================
+%                           CONCEPTION
+% ============================================================================
+
+\chapter{Conception}
+
+\section{Architecture globale}
+
+La conception de Harmony Studio repose sur une architecture en couches qui sépare clairement les responsabilités et facilite la maintenance du système. Cette organisation modulaire permet d'isoler les préoccupations techniques des règles métier, rendant le code plus testable et évolutif.
+
+La couche de présentation regroupe l'ensemble des composants d'interface utilisateur. Elle comprend les écrans de l'application, implémentés sous forme de widgets Flutter, ainsi que les composants réutilisables tels que les graphiques, boutons et indicateurs. Cette couche se limite strictement à l'affichage et à la capture des interactions utilisateur, sans contenir de logique métier.
+
+La couche d'état assure la gestion réactive des données de l'application selon le pattern Provider. Chaque Provider encapsule un aspect de l'état global : connexion, collection, données, thème. Les widgets de la couche présentation s'abonnent aux Providers pour être notifiés des changements et se reconstruire automatiquement.
+
+La couche de services implémente la logique métier de l'application. Le service WebSocket gère la communication avec les gants, le service de base de données encapsule les opérations SQLite, et le service d'exportation produit les fichiers JSON et CSV. Ces services sont indépendants du framework d'interface et pourraient être réutilisés dans un autre contexte.
+
+La couche de données définit les structures de données manipulées par l'application. Les modèles représentent les entités du domaine et fournissent les méthodes de sérialisation nécessaires aux échanges avec la base de données et les fichiers d'exportation.
+
+La figure~\ref{fig:architecture} illustre cette organisation en couches et les dépendances entre les composants.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\textit{Insérer ici le diagramme : diagrammes/architecture\_couches.mmd}}
+    \caption{Architecture en couches de Harmony Studio}
+    \label{fig:architecture}
+\end{figure}
+
+\section{Conception des classes}
+
+\subsection{Modèles de données}
+
+Le modèle de données de Harmony Studio s'articule autour de la notion de geste annoté, représenté par la classe \texttt{GestureLabel}. Cette classe constitue l'entité principale du système et regroupe toutes les informations relatives à un geste : son identifiant unique, son label textuel, son horodatage de création, et la collection d'échantillons associés.
+
+Chaque échantillon est modélisé par la classe \texttt{GestureSample}. Un échantillon correspond à une occurrence unique du geste, capturée entre le démarrage et la pause de l'enregistrement. Il contient sa durée en millisecondes ainsi qu'une série chronologique de points de données.
+
+La classe \texttt{DataPoint} représente l'état complet des capteurs à un instant donné. Elle associe un timestamp relatif au début de l'échantillon avec les données des deux mains, gauche et droite.
+
+Les données d'une main sont encapsulées dans la classe \texttt{HandData}, qui agrège les mesures du gyroscope, de l'accéléromètre, des angles d'Euler et des cinq capteurs de flexion. Les classes \texttt{GyroData}, \texttt{AccelData} et \texttt{EulerData} représentent respectivement les mesures tridimensionnelles de chaque type de capteur.
+
+Cette hiérarchie de classes forme une structure arborescente où un \texttt{GestureLabel} contient plusieurs \texttt{GestureSample}, chaque échantillon contenant plusieurs \texttt{DataPoint}, et chaque point de données contenant deux \texttt{HandData}. La figure~\ref{fig:class-models} présente le diagramme de classes correspondant.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\textit{Insérer ici le diagramme : diagrammes/classes\_models.mmd}}
+    \caption{Diagramme de classes des modèles de données}
+    \label{fig:class-models}
+\end{figure}
+
+\subsection{Gestionnaires d'état}
+
+La gestion de l'état applicatif repose sur quatre classes Provider, chacune héritant de \texttt{ChangeNotifier} pour bénéficier du mécanisme de notification réactive de Flutter.
+
+Le \texttt{ConnectionProvider} encapsule l'état de la connexion WebSocket. Il expose les paramètres de configuration (adresse IP, port), l'état courant de la connexion, les éventuels messages d'erreur et la latence mesurée. Les méthodes \texttt{connect()} et \texttt{disconnect()} permettent de contrôler la liaison.
+
+Le \texttt{CollectionProvider} gère le processus d'enregistrement des gestes. Il maintient la liste des points de données en cours de capture, la collection des échantillons finalisés, et l'état de la machine à états d'enregistrement (inactif, en cours, en pause, terminé). Ce Provider dépend du \texttt{ConnectionProvider} pour accéder au flux de données binaires.
+
+Le \texttt{DatabaseProvider} abstrait les opérations de persistance. Il maintient en mémoire la liste des labels enregistrés et les statistiques agrégées, synchronisées avec la base de données SQLite sous-jacente.
+
+Le \texttt{ThemeProvider} gère simplement le mode d'affichage de l'application, permettant à l'utilisateur de basculer entre thème clair et thème sombre.
+
+La figure~\ref{fig:class-providers} détaille la structure de ces classes et leurs relations.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\textit{Insérer ici le diagramme : diagrammes/classes\_providers.mmd}}
+    \caption{Diagramme de classes des Providers}
+    \label{fig:class-providers}
+\end{figure}
+
+\subsection{Services}
+
+La couche de services comprend trois classes principales, chacune responsable d'un aspect technique de l'application.
+
+Le \texttt{WebSocketService} gère l'intégralité de la communication avec les gants ESP32. Il établit la connexion WebSocket, reçoit les messages binaires ou JSON, et les décode à l'aide du \texttt{DifferentialDecoder}. Le service expose plusieurs streams permettant aux consommateurs de s'abonner aux événements : changements de statut, données décodées, erreurs. La stratégie de reconnexion automatique avec temporisation exponentielle assure la robustesse de la liaison.
+
+Le \texttt{DatabaseService} encapsule l'ensemble des opérations sur la base de données SQLite. Il fournit les méthodes CRUD classiques pour les \texttt{GestureLabel}, ainsi que des requêtes spécialisées : recherche par label, calcul de statistiques, génération de suggestions d'auto-complétion. Les méthodes d'exportation produisent directement les fichiers CSV à partir des données stockées.
+
+Le \texttt{ExportService} complète le dispositif en gérant les aspects système de l'exportation : détermination du répertoire de destination, nommage des fichiers, interaction avec le mécanisme de partage du système d'exploitation.
+
+La figure~\ref{fig:class-services} présente ces classes et leurs dépendances.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\textit{Insérer ici le diagramme : diagrammes/classes\_services.mmd}}
+    \caption{Diagramme de classes des services}
+    \label{fig:class-services}
+\end{figure}
+
+\section{Organisation en paquetages}
+
+L'organisation du code source suit une structure de paquetages reflétant l'architecture en couches. Le répertoire \texttt{lib/} constitue la racine du code Dart et contient le point d'entrée \texttt{main.dart}.
+
+Le paquetage \texttt{models/} regroupe les classes de données : \texttt{sensor\_data.dart} définit les structures des capteurs, \texttt{gesture\_sample.dart} contient les classes \texttt{GestureLabel} et \texttt{GestureSample}, et \texttt{differential\_decoder.dart} implémente le décodeur de protocole binaire.
+
+Le paquetage \texttt{providers/} contient les quatre gestionnaires d'état décrits précédemment, chacun dans son fichier dédié.
+
+Le paquetage \texttt{services/} héberge les trois services : WebSocket, base de données et exportation.
+
+Le paquetage \texttt{screens/} rassemble les écrans de l'application : écran principal avec navigation, panneaux de connexion, visualisation, collection, tableau de bord et paramètres.
+
+Le paquetage \texttt{widgets/} contient les composants d'interface réutilisables : bouton d'enregistrement, graphiques des capteurs, indicateur de connexion, modal de sauvegarde.
+
+Enfin, le paquetage \texttt{theme/} définit la configuration visuelle de l'application selon les principes de Material Design 3.
+
+La figure~\ref{fig:packages} illustre cette organisation et les dépendances entre paquetages.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\textit{Insérer ici le diagramme : diagrammes/paquetages.mmd}}
+    \caption{Diagramme de paquetages}
+    \label{fig:packages}
+\end{figure}
+
+\section{Dynamique du système}
+
+\subsection{Scénario de connexion}
+
+Le processus de connexion aux gants ESP32 implique une séquence d'interactions entre l'utilisateur, l'interface, les Providers et le service WebSocket.
+
+L'utilisateur commence par saisir l'adresse IP et le port du serveur dans le panneau de connexion. Ces valeurs sont transmises au \texttt{ConnectionProvider} qui les stocke et notifie l'interface de leur mise à jour. Lorsque l'utilisateur déclenche la connexion, le Provider délègue l'opération au \texttt{WebSocketService} qui initie la négociation WebSocket avec le serveur ESP32.
+
+En cas de succès, le service émet un événement de statut \og connecté \fg{} que le Provider relaye à l'interface. Une boucle de réception s'établit alors : chaque paquet binaire reçu est décodé par le \texttt{DifferentialDecoder} et émis sur le stream de données, permettant aux consommateurs de traiter les mesures en temps réel.
+
+En cas d'échec, le service émet un événement d'erreur et planifie une tentative de reconnexion après un délai croissant. L'interface affiche le message d'erreur et indique que la reconnexion est en cours.
+
+La figure~\ref{fig:seq-connection} présente le diagramme de séquence détaillant ces interactions.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\textit{Insérer ici le diagramme : diagrammes/sequence\_connexion\_technique.mmd}}
+    \caption{Diagramme de séquence du processus de connexion}
+    \label{fig:seq-connection}
+\end{figure}
+
+\subsection{Scénario d'enregistrement}
+
+Le processus d'enregistrement d'un geste constitue le workflow principal de l'application. Il met en jeu le \texttt{CollectionProvider}, le \texttt{ConnectionProvider} et le \texttt{DatabaseProvider}.
+
+L'utilisateur définit d'abord le nombre d'échantillons souhaités via l'interface du panneau de collection. Le \texttt{CollectionProvider} enregistre cette valeur cible et met à jour l'affichage du compteur.
+
+Au démarrage de l'enregistrement, le Provider passe à l'état \og en cours \fg{} et s'abonne au stream de données binaires du \texttt{ConnectionProvider}. Chaque paquet reçu est converti en \texttt{DataPoint} et ajouté à la liste des points en cours de capture.
+
+Lorsque l'utilisateur met en pause, le Provider crée un \texttt{GestureSample} à partir des points accumulés, l'ajoute à la collection d'échantillons, réinitialise la liste des points courants et passe à l'état \og en pause \fg{}. Le compteur d'échantillons est incrémenté.
+
+Ce cycle se répète jusqu'à atteindre l'objectif fixé. L'utilisateur déclenche alors l'arrêt définitif, ce qui provoque l'affichage de la modal de sauvegarde. Après saisie du label, le Provider crée un \texttt{GestureLabel} complet et le transmet au \texttt{DatabaseProvider} pour persistance.
+
+La figure~\ref{fig:seq-recording} illustre ce scénario.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\textit{Insérer ici le diagramme : diagrammes/sequence\_capture\_technique.mmd}}
+    \caption{Diagramme de séquence du processus d'enregistrement}
+    \label{fig:seq-recording}
+\end{figure}
+
+\subsection{Machine à états de l'enregistrement}
+
+Le comportement du module de collection est formalisé par une machine à états comprenant quatre états distincts.
+
+L'état initial \texttt{IDLE} correspond à l'absence d'enregistrement. Le système attend que l'utilisateur configure les paramètres et déclenche la capture. La transition vers l'état \texttt{RECORDING} s'effectue lors de l'appel à la méthode \texttt{startRecording()}.
+
+L'état \texttt{RECORDING} représente la capture active. Les données des capteurs s'accumulent dans la mémoire tampon. La transition vers \texttt{PAUSED} survient lors de l'appel à \texttt{pauseRecording()}, qui finalise l'échantillon courant. La transition directe vers \texttt{STOPPED} est également possible via \texttt{stopAndPrepare()}.
+
+L'état \texttt{PAUSED} indique que l'échantillon précédent a été enregistré et que le système attend la suite. L'utilisateur peut reprendre la capture (retour à \texttt{RECORDING}) ou terminer la session (passage à \texttt{STOPPED}).
+
+L'état \texttt{STOPPED} marque la fin de la session de collecte. Les échantillons sont prêts à être sauvegardés avec un label. L'appel à \texttt{reset()} ramène le système à l'état \texttt{IDLE}.
+
+La figure~\ref{fig:state-recording} présente ce diagramme d'états.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\textit{Insérer ici le diagramme : diagrammes/etats\_enregistrement.mmd}}
+    \caption{Diagramme d'états du processus d'enregistrement}
+    \label{fig:state-recording}
+\end{figure}
+
+\section{Modèle de données}
+
+La persistance des données repose sur une base SQLite contenant une table principale \texttt{gesture\_labels}. Le choix de SQLite s'impose naturellement pour une application mobile et desktop nécessitant un stockage local sans serveur.
+
+La table \texttt{gesture\_labels} comprend sept colonnes. L'identifiant \texttt{id} est une clé primaire auto-incrémentée. Le \texttt{label} stocke le nom du geste sous forme textuelle et bénéficie d'un index pour accélérer les recherches. Le \texttt{timestamp} enregistre la date et l'heure de création au format ISO 8601, également indexé. Le \texttt{sample\_count} indique le nombre d'échantillons contenus dans l'enregistrement. La colonne \texttt{samples\_json} contient la sérialisation JSON de la liste des échantillons avec leurs points de données. Une colonne optionnelle \texttt{metadata\_json} permet de stocker des informations complémentaires. Enfin, \texttt{created\_at} enregistre automatiquement la date d'insertion.
+
+Ce schéma dénormalisé, où les échantillons sont stockés sous forme JSON plutôt que dans des tables séparées, simplifie considérablement les opérations de lecture et d'écriture tout en conservant la structure hiérarchique des données.
+
+La figure~\ref{fig:data-model} présente le modèle entité-relation.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\textit{Insérer ici le diagramme : diagrammes/modele\_donnees.mmd}}
+    \caption{Modèle de données}
+    \label{fig:data-model}
+\end{figure}
+
+\section{Processus métier}
+
+Le processus complet de collecte de données gestuelles peut être modélisé par un diagramme d'activité décrivant le flux de travail typique d'une session.
+
+L'utilisateur démarre l'application et accède au panneau de connexion. Il configure les paramètres réseau et initie la connexion avec les gants. Une fois la liaison établie, il vérifie le bon fonctionnement des capteurs en consultant les graphiques de visualisation.
+
+Satisfait de la qualité des données, l'utilisateur passe au panneau de collection. Il définit le nombre d'échantillons à capturer pour le geste qu'il souhaite enregistrer. La phase de capture commence : l'utilisateur effectue le geste pendant que l'application enregistre les données, puis met en pause pour marquer la fin de l'échantillon. Ce cycle se répète jusqu'à atteindre l'objectif fixé.
+
+Une fois la collecte terminée, l'utilisateur arrête l'enregistrement et saisit le label identifiant le geste. L'application sauvegarde les données en base et réinitialise l'interface pour une nouvelle session.
+
+À tout moment, l'utilisateur peut consulter le tableau de bord pour visualiser les statistiques de sa collecte ou exporter les données vers des fichiers externes.
+
+La figure~\ref{fig:activity} présente ce processus sous forme de diagramme d'activité.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\textit{Insérer ici le diagramme : diagrammes/activite\_collecte.mmd}}
+    \caption{Diagramme d'activité du processus de collecte}
+    \label{fig:activity}
+\end{figure}
+
+% ============================================================================
+%                           IMPLÉMENTATION
+% ============================================================================
+
+\chapter{Implémentation}
+
+\section{Choix technologiques}
+
+Le développement de Harmony Studio s'appuie sur un ensemble de technologies soigneusement sélectionnées pour répondre aux exigences du projet.
+
+Flutter constitue le framework de développement principal. Ce choix s'impose pour la réalisation d'une application multi-plateforme performante à partir d'une base de code unique. La version 3.x de Flutter, associée à Dart 3.0, apporte les fonctionnalités modernes du langage notamment les records et les patterns matching.
+
+La gestion d'état repose sur le package Provider dans sa version 6.1.1. Ce choix privilégie la simplicité et la légèreté par rapport à des solutions plus complexes comme BLoC ou Redux, tout en offrant une réactivité suffisante pour les besoins de l'application.
+
+La persistance des données utilise SQLite via le package sqflite 2.3.0, complété par sqflite\_common\_ffi pour le support des plateformes desktop. Cette base de données embarquée offre robustesse et performances sans nécessiter de serveur externe.
+
+La communication temps réel avec les gants s'effectue par WebSocket grâce au package web\_socket\_channel 2.4.0. Ce protocole garantit une transmission bidirectionnelle avec une latence minimale.
+
+La visualisation des données exploite la bibliothèque FL Chart 0.65.0, particulièrement adaptée aux graphiques en courbes temps réel. L'interface utilise la police Inter fournie par Google Fonts et bénéficie des animations fluides de Flutter Animate.
+
+Le tableau~\ref{tab:technologies} récapitule l'ensemble des dépendances du projet.
+
+\begin{table}[H]
+    \centering
+    \caption{Technologies et dépendances du projet}
+    \label{tab:technologies}
+    \begin{tabularx}{\textwidth}{llX}
+        \toprule
+        \textbf{Technologie} & \textbf{Version} & \textbf{Rôle} \\
+        \midrule
+        Flutter & 3.x & Framework d'interface multi-plateforme \\
+        Dart & 3.0+ & Langage de programmation \\
+        Provider & 6.1.1 & Gestion d'état réactive \\
+        sqflite & 2.3.0 & Base de données SQLite \\
+        web\_socket\_channel & 2.4.0 & Communication WebSocket \\
+        FL Chart & 0.65.0 & Graphiques et visualisations \\
+        Google Fonts & 6.1.0 & Typographie personnalisée \\
+        Flutter Animate & 4.3.0 & Animations \\
+        Share Plus & 7.2.1 & Partage de fichiers \\
+        UUID & 4.2.1 & Génération d'identifiants \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\section{Structure du code source}
+
+L'organisation du code source reflète l'architecture en couches définie lors de la conception. Le répertoire \texttt{lib/} contient l'intégralité du code Dart, structuré en sous-répertoires thématiques.
+
+Le fichier \texttt{main.dart} constitue le point d'entrée de l'application. Il configure l'arbre des Providers via un \texttt{MultiProvider} et instancie le widget racine \texttt{MaterialApp} avec le thème approprié.
+
+Le répertoire \texttt{models/} regroupe trois fichiers. Le fichier \texttt{sensor\_data.dart} définit les classes représentant les données des capteurs : \texttt{GyroData}, \texttt{AccelData}, \texttt{EulerData}, \texttt{HandData} et \texttt{DataPoint}. Le fichier \texttt{gesture\_sample.dart} contient les classes \texttt{GestureSample}, \texttt{GestureLabel} et \texttt{LabelStatistics}. Le fichier \texttt{differential\_decoder.dart} implémente le décodeur de protocole binaire avec les classes \texttt{ESPState}, \texttt{DecodedPacket} et \texttt{DifferentialDecoder}.
+
+Le répertoire \texttt{providers/} contient un fichier par gestionnaire d'état : \texttt{connection\_provider.dart}, \texttt{collection\_provider.dart}, \texttt{database\_provider.dart} et \texttt{theme\_provider.dart}.
+
+Le répertoire \texttt{services/} héberge les trois services métier : \texttt{websocket\_service.dart}, \texttt{database\_service.dart} et \texttt{export\_service.dart}.
+
+Le répertoire \texttt{screens/} rassemble les écrans de l'application. L'écran principal \texttt{home\_screen.dart} gère la navigation entre les différents panneaux. Chaque panneau dispose de son propre fichier : connexion, visualisation, collection, tableau de bord et paramètres.
+
+Le répertoire \texttt{widgets/} contient les composants réutilisables : bouton d'enregistrement avec animation, contrôles de lecture, graphiques des capteurs, indicateur de statut et modal de sauvegarde.
+
+Le répertoire \texttt{theme/} définit la configuration visuelle dans le fichier \texttt{app\_theme.dart}, incluant les couleurs, espacements, rayons et durées d'animation conformes à Material Design 3.
+
+\section{Protocole de communication}
+
+La communication entre l'application et les gants ESP32 utilise un protocole binaire optimisé pour minimiser la bande passante tout en préservant la précision des données.
+
+Chaque paquet transmis par les ESP32 débute par un timestamp de quatre octets encodé en little-endian, indiquant le moment de la capture en millisecondes. Suit un masque de bits de quatre octets précisant quels capteurs ont été modifiés depuis le dernier paquet.
+
+Le masque utilise quatorze bits par ESP32, soit vingt-huit bits au total. Les bits zéro à quatre indiquent les modifications des cinq capteurs de flexion. Les bits cinq à sept concernent les trois axes de l'accéléromètre. Les bits huit à dix couvrent le gyroscope. Les bits onze à treize représentent les angles d'Euler. Les bits quatorze à vingt-sept reprennent cette structure pour le second ESP32.
+
+Après le masque, le paquet contient uniquement les valeurs delta des capteurs modifiés, encodées sur deux octets signés. Le décodeur maintient l'état cumulatif de chaque capteur et applique les deltas reçus pour reconstituer les valeurs absolues.
+
+Cette approche différentielle réduit considérablement la taille des paquets lorsque les variations sont faibles, ce qui correspond au cas courant où la main reste relativement stable entre deux échantillons.
+
+\section{Implémentation des services}
+
+Le \texttt{WebSocketService} implémente la logique de connexion et de réception des données. La méthode \texttt{connect()} établit la liaison WebSocket et configure les gestionnaires d'événements. Le gestionnaire de messages distingue les paquets binaires des messages JSON et les route vers les traitements appropriés. La méthode \texttt{\_handleBinaryMessage()} délègue le décodage au \texttt{DifferentialDecoder} et émet le résultat sur le stream dédié.
+
+Le mécanisme de reconnexion automatique s'active en cas de perte de connexion. Après chaque échec, le service attend un délai croissant avant de retenter : deux secondes après le premier échec, quatre secondes après le deuxième, et ainsi de suite jusqu'à un maximum de cinq tentatives. Cette temporisation exponentielle évite de surcharger le réseau en cas de problème persistant.
+
+Le \texttt{DatabaseService} encapsule les opérations SQLite. L'initialisation crée la table \texttt{gesture\_labels} si elle n'existe pas et configure les index. Les méthodes CRUD transforment les objets \texttt{GestureLabel} en maps pour l'insertion et reconstituent les objets à partir des résultats de requêtes. La sérialisation des échantillons en JSON s'effectue via les méthodes \texttt{toJson()} et \texttt{fromJson()} des classes modèles.
+
+Les méthodes d'exportation CSV génèrent le contenu ligne par ligne. L'exportation résumée produit une ligne par label avec les statistiques agrégées. L'exportation détaillée produit une ligne par point de données, incluant les trente-deux valeurs de capteurs (seize par main).
+
+% ============================================================================
+%                           DÉPLOIEMENT
+% ============================================================================
+
+\chapter{Déploiement}
+
+\section{Architecture de déploiement}
+
+L'architecture de déploiement de Harmony Studio met en relation trois composants principaux : les gants connectés, le réseau local et l'appareil client exécutant l'application.
+
+Les gants connectés constituent le premier maillon de la chaîne. Chaque gant embarque un microcontrôleur ESP32 connecté aux capteurs : un module MPU6050 fournissant gyroscope et accéléromètre, et cinq capteurs de flexion résistifs placés sur chaque doigt. Les deux ESP32 communiquent entre eux pour synchroniser leurs mesures, puis l'un d'eux héberge le serveur WebSocket sur le port 81.
+
+Le réseau local assure la liaison sans fil entre les gants et l'appareil client. Un routeur WiFi standard suffit à établir cette communication. Les gants se connectent au réseau en tant que clients WiFi et exposent leur serveur WebSocket sur une adresse IP attribuée par DHCP ou configurée statiquement.
+
+L'appareil client peut être un smartphone Android ou iOS, une tablette, un ordinateur Windows, macOS ou Linux, ou encore un navigateur web. L'application Harmony Studio s'exécute sur cet appareil et se connecte au serveur WebSocket des gants pour recevoir les données.
+
+Le stockage des données s'effectue localement sur l'appareil client. La base de données SQLite et les fichiers d'exportation sont enregistrés dans le répertoire approprié selon la plateforme.
+
+La figure~\ref{fig:deployment} présente cette architecture.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\textit{Insérer ici le diagramme : diagrammes/deploiement.mmd}}
+    \caption{Diagramme de déploiement}
+    \label{fig:deployment}
+\end{figure}
+
+\section{Prérequis}
+
+Le déploiement de Harmony Studio nécessite la satisfaction de plusieurs prérequis matériels et logiciels.
+
+Du côté matériel, l'utilisateur doit disposer de deux gants équipés de modules ESP32 avec les capteurs appropriés. Un réseau WiFi local doit permettre la communication entre les gants et l'appareil client. Cet appareil peut être un smartphone relativement récent (Android 5.0 ou iOS 11 minimum), un ordinateur sous Windows 10, macOS 10.14 ou une distribution Linux récente, ou simplement un navigateur web moderne supportant les WebSockets.
+
+Pour le développement et la compilation depuis les sources, l'environnement doit inclure le SDK Flutter version 3.x ou supérieure avec le SDK Dart 3.0 associé. La compilation pour Android requiert Android Studio avec les SDK Android appropriés. La compilation pour iOS nécessite Xcode sur un Mac. Les builds Windows requièrent Visual Studio avec les outils de développement C++.
+
+\section{Procédure d'installation}
+
+L'installation de Harmony Studio depuis les sources s'effectue en plusieurs étapes.
+
+La première étape consiste à cloner le dépôt Git contenant le code source du projet. Une fois le code récupéré, la commande \texttt{flutter pub get} télécharge et installe les dépendances déclarées dans le fichier \texttt{pubspec.yaml}.
+
+La vérification de l'environnement s'effectue via la commande \texttt{flutter doctor} qui identifie les éventuels composants manquants.
+
+Le lancement en mode développement s'obtient par la commande \texttt{flutter run} qui compile l'application et la déploie sur un appareil connecté ou un émulateur.
+
+La génération des exécutables de production utilise les commandes \texttt{flutter build} suivies du nom de la plateforme cible : \texttt{apk} pour Android, \texttt{ios} pour iOS, \texttt{web} pour le Web, \texttt{windows}, \texttt{linux} ou \texttt{macos} pour les systèmes desktop.
+
+La configuration initiale de l'application comprend le lancement sur l'appareil cible, l'accès au panneau de connexion, la saisie de l'adresse IP du serveur ESP32 (visible sur le moniteur série lors du démarrage des gants) et du port (81 par défaut), puis l'établissement de la connexion.
+
+% ============================================================================
+%                           CONCLUSION
+% ============================================================================
+
+\chapter{Conclusion}
+
+\section{Bilan du projet}
+
+Le développement de Harmony Studio a permis de concevoir et d'implémenter une solution complète de collecte et d'annotation de données gestuelles. L'application répond aux objectifs initiaux en offrant une interface moderne et intuitive pour capturer les mouvements des mains équipées de gants connectés.
+
+L'architecture en couches adoptée garantit une séparation claire des responsabilités, facilitant la maintenance et l'évolution future du système. Le choix de Flutter permet un déploiement sur l'ensemble des plateformes ciblées à partir d'une base de code unique, réduisant significativement l'effort de développement.
+
+Le protocole de communication binaire optimisé assure une transmission efficace des données avec une latence minimale, condition indispensable à la capture fidèle des gestes. Le système de stockage basé sur SQLite offre robustesse et performances pour la persistance locale des données annotées.
+
+Les fonctionnalités d'exportation permettent aux chercheurs d'exploiter les données collectées dans leurs environnements de travail habituels, qu'il s'agisse d'outils d'analyse statistique ou de frameworks d'apprentissage automatique.
+
+\section{Perspectives d'évolution}
+
+Plusieurs axes d'amélioration peuvent être envisagés pour les versions futures de Harmony Studio.
+
+L'intégration d'un module de reconnaissance gestuelle embarqué constituerait une évolution majeure. En exploitant TensorFlow Lite, l'application pourrait classifier les gestes en temps réel, transformant l'outil de collecte en véritable assistant de communication.
+
+La synchronisation cloud des données permettrait la collaboration entre plusieurs annotateurs et garantirait la sauvegarde des données sur un serveur distant. Cette fonctionnalité ouvrirait la voie à des études multicentriques impliquant plusieurs équipes de recherche.
+
+L'enregistrement vidéo synchronisé avec les données des capteurs faciliterait considérablement le travail d'annotation en permettant de visualiser le geste effectué lors de la révision des enregistrements.
+
+Un mode multi-utilisateur avec gestion de profils permettrait de distinguer les contributions de différents annotateurs, information précieuse pour l'analyse de la variabilité inter-annotateurs.
+
+Des outils d'analyse avancée pourraient être intégrés pour visualiser et comparer les gestes enregistrés, calculer des métriques de similarité ou détecter des anomalies dans les données.
+
+Enfin, l'exposition d'une API REST permettrait l'intégration de Harmony Studio dans des pipelines de traitement automatisés, facilitant son adoption dans des environnements de recherche industriels.
+
+% ============================================================================
+%                           ANNEXES
+% ============================================================================
+
+\appendix
+
+\chapter{Liste des diagrammes}
+
+Le tableau~\ref{tab:diagrams} récapitule l'ensemble des diagrammes produits pour ce rapport. Les fichiers sources au format Mermaid sont disponibles dans le répertoire \texttt{diagrammes/} du projet.
+
+\begin{longtable}{llp{6cm}}
+    \caption{Liste des diagrammes du rapport} \label{tab:diagrams} \\
+    \toprule
+    \textbf{Figure} & \textbf{Fichier} & \textbf{Description} \\
+    \midrule
+    \endfirsthead
+    \multicolumn{3}{c}{\tablename\ \thetable\ -- Suite} \\
+    \toprule
+    \textbf{Figure} & \textbf{Fichier} & \textbf{Description} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    \ref{fig:use-case} & cas\_utilisation.mmd & Diagramme de cas d'utilisation \\
+    \ref{fig:architecture} & architecture\_couches.mmd & Architecture en couches \\
+    \ref{fig:class-models} & classes\_models.mmd & Classes des modèles de données \\
+    \ref{fig:class-providers} & classes\_providers.mmd & Classes des Providers \\
+    \ref{fig:class-services} & classes\_services.mmd & Classes des services \\
+    \ref{fig:packages} & paquetages.mmd & Diagramme de paquetages \\
+    \ref{fig:seq-connection} & sequence\_connexion\_technique.mmd & Séquence de connexion \\
+    \ref{fig:seq-recording} & sequence\_capture\_technique.mmd & Séquence d'enregistrement \\
+    \ref{fig:state-recording} & etats\_enregistrement.mmd & Machine à états \\
+    \ref{fig:data-model} & modele\_donnees.mmd & Modèle de données \\
+    \ref{fig:activity} & activite\_collecte.mmd & Processus de collecte \\
+    \ref{fig:deployment} & deploiement.mmd & Architecture de déploiement \\
+    \bottomrule
+\end{longtable}
+
+\chapter{Glossaire}
+
+\begin{description}[style=nextline, leftmargin=3cm, labelwidth=2.8cm]
+    \item[ESP32] Microcontrôleur Wi-Fi et Bluetooth développé par Espressif Systems, utilisé dans les gants connectés pour la capture et la transmission des données.
+
+    \item[WebSocket] Protocole de communication bidirectionnel full-duplex sur TCP, permettant une transmission temps réel entre le serveur (gants) et le client (application).
+
+    \item[Provider] Pattern de gestion d'état pour Flutter basé sur le mécanisme ChangeNotifier, permettant une mise à jour réactive de l'interface.
+
+    \item[SQLite] Système de gestion de base de données relationnelle légère, embarquée dans l'application sans nécessiter de serveur externe.
+
+    \item[Gyroscope] Capteur mesurant la vitesse de rotation angulaire autour des trois axes de l'espace.
+
+    \item[Accéléromètre] Capteur mesurant l'accélération linéaire selon les trois axes, incluant la composante gravitationnelle.
+
+    \item[Capteur de flexion] Capteur résistif dont la résistance varie en fonction de la courbure, utilisé pour mesurer la flexion des doigts.
+
+    \item[Angles d'Euler] Représentation de l'orientation spatiale d'un objet par trois angles : lacet (yaw), tangage (pitch) et roulis (roll).
+
+    \item[Dataset] Ensemble structuré de données destiné à l'entraînement ou à l'évaluation d'algorithmes d'apprentissage automatique.
+
+    \item[Label] Étiquette textuelle associée à un geste pour l'identifier, constituant la vérité terrain pour l'apprentissage supervisé.
+
+    \item[Sample] Échantillon correspondant à une occurrence unique d'un geste, contenant une série temporelle de points de données.
+
+    \item[DataPoint] Point de données capturant l'état complet des capteurs des deux mains à un instant donné.
+
+    \item[Material Design 3] Dernière version du système de design de Google, définissant les principes visuels et interactifs de l'interface.
+\end{description}
+
+\end{document}
